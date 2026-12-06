@@ -1,6 +1,0 @@
-Feedback from a Claude chat (draft 2 pasted in):
-
-1. Paragraph 2: "my only job is to obey it" overstates the point. GPS users still pick destinations and can ignore a turn. Consider "my main job".
-2. Paragraph 3: strengthen the claim with a statistic, for example the share of people who use GPS every day.
-3. Paragraph 4 does two jobs: a concession and a proposal. Consider splitting it into two paragraphs.
-4. Ending: add a short call to action after the last line, such as inviting readers to take one walk without GPS this week.
