@@ -1,0 +1,47 @@
+<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Feedback Triage</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1080px;padding:28px 24px 64px;color:#182e30;background:#faf9f5;font:15.5px/1.55 "DM Sans",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid #dfe4df}
+header strong{letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:#155956}
+button,select,textarea{font:inherit}
+button{background:#155956;color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+h1{font:600 clamp(26px,4vw,40px)/1.15 Georgia,serif;margin:24px 0 6px}
+h1+p{color:#5b6b67;margin-top:0}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#5b6b67;margin:0 0 8px}
+section{margin:2.4rem 0}
+blockquote{margin:0 0 14px;padding:2px 16px;border-left:3px solid #98ada1;color:#3d514d;font-family:Georgia,serif;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+article{border:1px solid #c7d2cc;border-radius:10px;padding:14px 16px;background:#fff}
+article.conflict{border-color:#d9a184;box-shadow:inset 4px 0 0 #b5542a}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.type{font-size:12px;padding:1px 8px;border-radius:99px;background:#eef2ef;color:#3d514d;white-space:nowrap}
+.flag{display:inline-block;margin:8px 0 0;padding:2px 8px;border-radius:6px;background:#fbe9df;color:#873916;font-weight:600;font-size:13px}
+.history,.related{font-size:14px;padding:8px 10px;border-radius:6px;background:#f3f1ea;color:#3d514d}
+.history{background:#f6eedb}
+.history b,.related b{margin-right:4px}
+label{display:block;margin-top:10px;font-size:14px;color:#3d514d}
+select{margin-left:6px}
+textarea{width:100%;display:block;margin-top:4px}
+#status{min-height:1.5em;color:#5b6b67;font-size:14px}
+</style><header><strong>Feedback Triage</strong><button id="save">{{save}}</button></header><p id="status" aria-live="polite">{{hint}}</p><main><!--DOCUMENT--></main><textarea hidden id="original"><!--SOURCE_MD--></textarea>
+<script>
+const cards = new Map([...document.querySelectorAll('article[data-issue]')].map(card => [card.dataset.issue, card]));
+const statusLine = document.querySelector('#status');
+document.addEventListener('input', () => {statusLine.textContent = '{{dirty}}';});
+document.querySelector('#save').addEventListener('click', () => {
+  const {blocks, decisions} = JSON.parse(document.querySelector('#original').value);
+  const result = blocks.map((block, index) => {
+    const card = cards.get(decisions[index]);
+    if (!card) return block;
+    const decision = card.querySelector('select').value;
+    const reason = card.querySelector('textarea').value.trim().replace(/\s+/g,' ');
+    return [block, decision, reason && '— ' + reason].filter(Boolean).join(' ');
+  }).filter(Boolean).join('\n\n') + '\n';
+  const url = URL.createObjectURL(new Blob([result], {type:'text/markdown;charset=utf-8'}));
+  const link = document.createElement('a'); link.href = url; link.download='triage-decisions.md'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  statusLine.textContent = '{{saved}}';
+});
+</script></html>
